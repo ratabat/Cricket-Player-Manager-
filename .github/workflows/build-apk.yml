@@ -15,28 +15,40 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract Android project from uploaded ZIP
+
+      - name: Extract Android project
         shell: bash
         run: |
-          test -f Cricket_Player_Manager_GitHub_Ready.zip || { echo "Upload Cricket_Player_Manager_GitHub_Ready.zip to repository root first"; exit 1; }
           unzip -o -q Cricket_Player_Manager_GitHub_Ready.zip -d .
           test -f app/build.gradle
           test -f app/src/main/AndroidManifest.xml
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - name: Install Android SDK 35
-        run: sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0'
+
+      - name: Install Android SDK 35 using runner SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | head -n1)"
+          test -n "$SDKMANAGER"
+          echo "Using $SDKMANAGER"
+          "$SDKMANAGER" --install 'platforms;android-35' 'build-tools;35.0.0'
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
-      - name: Run career and simulator tests
+
+      - name: Test career and match simulation
         run: bash qa/run_core_tests.sh
+
       - name: Compile Android APK
         run: gradle --no-daemon assembleDebug
-      - name: Upload installable APK
+
+      - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
           name: Cricket-Player-Manager-V3-APK
