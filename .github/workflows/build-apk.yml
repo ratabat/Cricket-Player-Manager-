@@ -50,6 +50,12 @@ jobs:
           print('V3.2 applied: approach choices, targeted training, redesigned native UI')
           PY
 
+      - name: Keep existing V3.1 installation safe
+        shell: bash
+        run: |
+          sed -i "s/applicationId 'com.oldschoolcricket.career.journey'/applicationId 'com.oldschoolcricket.career.journey.v32'/" app/build.gradle
+          sed -i 's/Cricket Player Manager Beta/Cricket Player Manager V3.2/' app/src/main/AndroidManifest.xml
+
       - name: Apply Android Button API compatibility fix
         shell: bash
         run: |
