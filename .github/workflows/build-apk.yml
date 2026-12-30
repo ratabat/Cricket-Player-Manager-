@@ -6,6 +6,7 @@ on:
       - 'Cricket_Player_Manager_GitHub_Ready.zip'
       - 'updates/cpm_v3_1_patch.bz2.b64'
       - 'updates/v3_2.part*.txt'
+      - 'updates/v3_3_patch.bz2.b64'
       - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
@@ -50,11 +51,25 @@ jobs:
           print('V3.2 applied: approach choices, targeted training, redesigned native UI')
           PY
 
-      - name: Keep existing V3.1 installation safe
+      - name: Apply V3.3 local leagues and weekly training planner
         shell: bash
         run: |
-          sed -i "s/applicationId 'com.oldschoolcricket.career.journey'/applicationId 'com.oldschoolcricket.career.journey.v32'/" app/build.gradle
-          sed -i 's/Cricket Player Manager Beta/Cricket Player Manager V3.2/' app/src/main/AndroidManifest.xml
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64, bz2, subprocess
+          encoded=Path('updates/v3_3_patch.bz2.b64').read_text()
+          patch=bz2.decompress(base64.b64decode(encoded))
+          subprocess.run(['patch','-p1','--batch'],input=patch,check=True)
+          print('V3.3 applied: district clubs, training hours, coach efficiency and one-tap matches')
+          PY
+
+      - name: Install V3.3 alongside previous versions
+        shell: bash
+        run: |
+          sed -i "s/applicationId 'com.oldschoolcricket.career.journey'/applicationId 'com.oldschoolcricket.career.v33'/" app/build.gradle
+          sed -i 's/Cricket Player Manager Beta/Cricket Player Manager V3.3/' app/src/main/AndroidManifest.xml
+          sed -i 's/versionCode [0-9][0-9]*/versionCode 3/' app/build.gradle
+          sed -i "s/versionName '[^']*'/versionName '0.6.0'/" app/build.gradle
 
       - name: Apply Android Button API compatibility fix
         shell: bash
@@ -90,6 +105,6 @@ jobs:
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: Cricket-Player-Manager-V3-APK
+          name: Cricket-Player-Manager-V3-3-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
