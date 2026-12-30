@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'Cricket_Player_Manager_GitHub_Ready.zip'
+      - 'updates/cpm_v3_1_patch.bz2.b64'
       - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
@@ -22,6 +23,18 @@ jobs:
           unzip -o -q Cricket_Player_Manager_GitHub_Ready.zip -d .
           test -f app/build.gradle
           test -f app/src/main/AndroidManifest.xml
+
+      - name: Integrate grade ladder, staff, and native UI
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64, bz2, subprocess
+          encoded=Path("updates/cpm_v3_1_patch.bz2.b64").read_text().strip()
+          patch=bz2.decompress(base64.b64decode(encoded))
+          subprocess.run(["patch","-p1","--batch"], input=patch, check=True)
+          print("Applied CPM V3.1 gameplay and UI patch.")
+          PY
 
       - name: Apply Android Button API compatibility fix
         shell: bash
